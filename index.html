@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f12">
+  <meta name="description" content="折光：玻璃液态质感的本地文件台。支持 2.5.py 与 2.5.exe 的浏览器本地预览、PE 结构解析、静态分析与一键启动脚本生成。">
+  <meta property="og:title" content="折光 · 2.5 文件台">
+  <meta property="og:description" content="玻璃折射与液态形变之下的本地文件预览与解析，全部在浏览器完成。">
+  <meta property="og:type" content="website">
+  <title>折光 · 2.5 文件台</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/css/tokens.css">
+  <link rel="stylesheet" href="./assets/css/glass.css">
+  <link rel="stylesheet" href="./assets/css/layout.css">
+  <script defer src="./assets/js/liquid.js"></script>
+  <script defer src="./assets/js/files.js"></script>
+  <script defer src="./assets/js/app.js"></script>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="atmosphere__orb atmosphere__orb--warm"></div>
+    <div class="atmosphere__orb atmosphere__orb--cool"></div>
+    <div class="atmosphere__orb atmosphere__orb--deep"></div>
+    <div class="atmosphere__grain"></div>
+  </div>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark">REFRACT / 01</span>
+        <span>折光</span>
+      </div>
+      <div class="topbar__actions">
+        <span id="status-line" class="chip">准备就绪</span>
+        <button type="button" id="motion-toggle" class="ghost-btn" aria-pressed="false">动效：开</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__copy">
+          <p class="eyebrow reveal">Local file workbench</p>
+          <h1 id="hero-title" class="hero__title reveal">玻璃之后，<br><em>是真实的文件。</em></h1>
+          <p class="hero__sub reveal">给 2.5 这套命令行下载器做的一个本地台面。源码和 exe 都能拖进来查看、解析、校验，浏览器做不到的部分直说，并给出在本机跑起来的办法。</p>
+          <div class="hero__meta reveal">
+            <span><b>样本</b> 2.5.py / 2.5.exe</span>
+            <span><b>处理</b> 全部在浏览器内存</span>
+            <span><b>部署</b> GitHub Pages 静态</span>
+          </div>
+        </div>
+
+        <figure class="hero__visual reveal">
+          <div id="lens" class="lens">
+            <canvas id="lens-canvas" class="lens__canvas" aria-label="液态玻璃折射示意"></canvas>
+            <div class="lens__chip"><strong>REFRACTION</strong>边缘色散 · 液态形变<br>镜面高光 · 景深层叠</div>
+            <figcaption class="lens__caption">move pointer to bend the lens</figcaption>
+          </div>
+        </figure>
+      </section>
+
+      <section class="workbench" aria-label="文件工作台">
+        <aside class="rail glass reveal" aria-label="文件与操作">
+          <div class="sweep" aria-hidden="true"></div>
+          <p class="section-label"><span>文件</span><span id="rail-count">2</span></p>
+          <button type="button" id="dropzone" class="dropzone">
+            <span class="dropzone__title">拖入 .py 或 .exe</span>
+            <span class="dropzone__hint">或点击选择 · 不上传服务器</span>
+            <input id="file-input" type="file" accept=".py,.exe,.dll,.txt,.md" multiple aria-label="选择本地 Python 或 exe 文件">
+          </button>
+          <ul id="file-list" class="file-list"></ul>
+          <div class="rail__actions">
+            <button type="button" id="download-active" class="action-btn">
+              <span>下载当前文件</span><span class="action-btn__arrow">↓</span>
+            </button>
+            <button type="button" id="jump-runtime" class="action-btn">
+              <span>运行与调用</span><span class="action-btn__arrow">→</span>
+            </button>
+          </div>
+        </aside>
+
+        <div class="panel glass reveal">
+          <div class="sweep" aria-hidden="true"></div>
+          <div class="tabs" role="tablist" aria-label="视图切换">
+            <button type="button" class="tab" role="tab" data-tab="preview" aria-selected="true">预览</button>
+            <button type="button" class="tab" role="tab" data-tab="runtime" aria-selected="false">运行与调用</button>
+            <button type="button" class="tab" role="tab" data-tab="limits" aria-selected="false">能力边界</button>
+          </div>
+          <section id="view-preview" class="view" role="tabpanel" aria-label="文件预览"></section>
+          <section id="view-runtime" class="view" role="tabpanel" aria-label="运行与调用" hidden></section>
+          <section id="view-limits" class="view" role="tabpanel" aria-label="浏览器能力边界" hidden></section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>折光 / REFRACT · 静态站点 · 无后端</span>
+      <span>文件不离开本机 · 菜单演示只读</span>
+    </footer>
+  </div>
+</body>
+</html>
