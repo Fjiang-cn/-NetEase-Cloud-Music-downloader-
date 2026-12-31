@@ -1,0 +1,63 @@
+{
+  "exe": {
+    "name": "2.5.exe",
+    "size": 17109064,
+    "sha256": "94caa39496ee5b48d4e176a3c0bcb8f84bd5948af20401118b3b24610c1ae24b",
+    "mz": "MZ",
+    "peOffset": 264,
+    "peSignature": "PE\u0000\u0000",
+    "machine": 332,
+    "machineLabel": "x86 (i386)",
+    "sections": 6,
+    "timestamp": 1797006543,
+    "buildTime": "2026-12-11 16:29 UTC",
+    "optionalHeaderMagic": "PE32",
+    "sizeOfImage": 356352,
+    "sizeOfHeaders": 1024,
+    "characteristics": "0x122",
+    "sectionTable": [
+      {
+        "name": ".text",
+        "virtualSize": 192941,
+        "virtualAddress": 4096,
+        "rawSize": 193024,
+        "rawPointer": 1024
+      },
+      {
+        "name": ".rdata",
+        "virtualSize": 60718,
+        "virtualAddress": 200704,
+        "rawSize": 60928,
+        "rawPointer": 194048
+      },
+      {
+        "name": ".data",
+        "virtualSize": 17356,
+        "virtualAddress": 262144,
+        "rawSize": 3072,
+        "rawPointer": 254976
+      },
+      {
+        "name": ".fptable",
+        "virtualSize": 128,
+        "virtualAddress": 282624,
+        "rawSize": 512,
+        "rawPointer": 258048
+      },
+      {
+        "name": ".rsrc",
+        "virtualSize": 61324,
+        "virtualAddress": 286720,
+        "rawSize": 61440,
+        "rawPointer": 258560
+      },
+      {
+        "name": ".reloc",
+        "virtualSize": 8144,
+        "virtualAddress": 348160,
+        "rawSize": 8192,
+        "rawPointer": 320000
+      }
+    ]
+  }
+}
