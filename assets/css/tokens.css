@@ -1,0 +1,81 @@
+/* 设计令牌：色彩、字阶、间距、圆角、阴影与动效。
+   改动这里即可整体换肤，组件不写死色值。 */
+:root {
+  /* 主色：深墨青黑，不用纯黑，留出景深空间 */
+  --bg: #0a0f12;
+  --bg-deep: #070b0d;
+  --surface: #121b20;
+  --surface-2: #19252b;
+  --surface-glass: rgba(255, 255, 255, 0.055);
+  --surface-glass-2: rgba(255, 255, 255, 0.028);
+
+  /* 文字层级：暖近白与冷灰，正文对比度高于 4.5:1 */
+  --text: #eeebe3;
+  --text-muted: #a8b4b8;
+  --text-faint: #7d8b90;
+
+  /* 单一强调色取自 2.5.py 的 ACCENT，冷青只做环境光 */
+  --accent: #ff8a65;
+  --accent-soft: #ffc1a6;
+  --accent-dim: rgba(255, 138, 101, 0.14);
+  --cool: #7fb3bd;
+  --cool-dim: rgba(127, 179, 189, 0.12);
+  --violet: #b39ddb;
+  --ok: #8ec5a0;
+  --warn: #e3b04b;
+  --err: #e07a7a;
+
+  /* 边框与玻璃高光 */
+  --border: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --hairline: rgba(255, 255, 255, 0.075);
+  --specular: rgba(255, 255, 255, 0.32);
+
+  /* 字体：展示用衬线，正文用无衬线，数据与代码用等宽 */
+  --font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+
+  /* 字阶（1.25 比例） */
+  --fs-xs: 0.72rem;
+  --fs-sm: 0.84rem;
+  --fs-base: 0.96rem;
+  --fs-md: 1.16rem;
+  --fs-lg: 1.5rem;
+  --fs-xl: 2.2rem;
+  --fs-display: clamp(2.7rem, 6.4vw, 5.4rem);
+
+  /* 间距梯度 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+
+  /* 圆角 */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  /* 三级阴影，带环境冷色而非纯黑 */
+  --shadow-1: 0 2px 8px rgba(3, 9, 12, 0.28);
+  --shadow-2: 0 10px 30px rgba(3, 9, 12, 0.42);
+  --shadow-3: 0 26px 72px rgba(2, 7, 9, 0.58);
+  --glow-accent: 0 0 42px rgba(255, 138, 101, 0.16);
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 680ms;
+
+  /* 玻璃折射参数 */
+  --blur-glass: 22px;
+  --blur-deep: 44px;
+}

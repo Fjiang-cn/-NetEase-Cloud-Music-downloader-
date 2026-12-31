@@ -1,0 +1,251 @@
+/* 玻璃与液态材质层。
+   景深顺序：远景光团 -> 液态透镜 -> 玻璃面板 -> 文字内容 -> 细腻粒子。 */
+
+/* 远景氛围：三个缓慢漂移的柔光团，构成玻璃背后的折射源 */
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #111b20 0%, var(--bg) 52%, var(--bg-deep) 100%);
+}
+
+.atmosphere__orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(var(--blur-deep));
+  will-change: transform;
+  opacity: 0.72;
+}
+
+.atmosphere__orb--warm {
+  width: 46vw;
+  height: 46vw;
+  min-width: 380px;
+  min-height: 380px;
+  top: -14vw;
+  left: 42vw;
+  background: radial-gradient(circle at 40% 40%, rgba(255, 138, 101, 0.30), rgba(255, 138, 101, 0.06) 48%, transparent 70%);
+  animation: drift-warm 26s var(--ease-in-out) infinite alternate;
+}
+
+.atmosphere__orb--cool {
+  width: 52vw;
+  height: 52vw;
+  min-width: 420px;
+  min-height: 420px;
+  top: 18vh;
+  left: -18vw;
+  background: radial-gradient(circle at 50% 50%, rgba(127, 179, 189, 0.26), rgba(127, 179, 189, 0.05) 50%, transparent 72%);
+  animation: drift-cool 32s var(--ease-in-out) infinite alternate;
+}
+
+.atmosphere__orb--deep {
+  width: 40vw;
+  height: 40vw;
+  min-width: 320px;
+  min-height: 320px;
+  bottom: -14vw;
+  right: -8vw;
+  background: radial-gradient(circle at 50% 50%, rgba(179, 157, 219, 0.16), rgba(95, 130, 150, 0.05) 55%, transparent 74%);
+  animation: drift-deep 38s var(--ease-in-out) infinite alternate;
+}
+
+/* 极细颗粒，压住渐变塑料感 */
+.atmosphere__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.038;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 全屏粒子与扫光，不拦截点击 */
+#particle-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 玻璃面板：折射模糊 + 内高光 + 厚度阴影 */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(148deg, rgba(255, 255, 255, 0.078) 0%, var(--surface-glass-2) 44%, rgba(127, 179, 189, 0.042) 100%);
+  backdrop-filter: blur(var(--blur-glass)) saturate(142%) contrast(1.04);
+  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(142%) contrast(1.04);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    var(--shadow-2),
+    var(--shadow-3);
+}
+
+/* 边缘色散：用遮罩留 1px 描边，青与暖橙沿对角分布 */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from 205deg,
+    rgba(127, 179, 189, 0.52),
+    rgba(255, 255, 255, 0.06) 18%,
+    rgba(255, 138, 101, 0.44) 44%,
+    rgba(179, 157, 219, 0.24) 68%,
+    rgba(127, 179, 189, 0.52)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* 镜面高光：跟随 --mx / --my 的斜向反光带 */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(280px circle at var(--mx, 30%) var(--my, 10%), rgba(255, 255, 255, 0.10), transparent 62%),
+    linear-gradient(118deg, transparent 28%, rgba(255, 255, 255, 0.055) 44%, transparent 55%);
+  opacity: 0.9;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+/* 液态主透镜容器 */
+.lens {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 520px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(127, 179, 189, 0.07), transparent 68%);
+}
+
+.lens__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lens__caption {
+  position: absolute;
+  left: var(--sp-5);
+  bottom: var(--sp-5);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+/* 悬浮在透镜上的小玻璃片，制造重叠与景深 */
+.lens__chip {
+  position: absolute;
+  top: var(--sp-5);
+  right: var(--sp-5);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: rgba(18, 27, 32, 0.46);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--specular), var(--shadow-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.8;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.lens__chip strong {
+  display: block;
+  font-weight: 500;
+  color: var(--accent-soft);
+  letter-spacing: 0.08em;
+}
+
+/* 面板内的细扫光，只在加载完成时走一次 */
+.sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sweep::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -60%;
+  width: 45%;
+  height: 180%;
+  transform: rotate(18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.075), transparent);
+  animation: sweep 1.6s var(--ease-out) 0.35s 1 both;
+}
+
+/* 入场编排：5 组错峰，间隔 90ms */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+}
+
+.reveal.is-in:nth-child(1) { transition-delay: 0ms; }
+.reveal.is-in:nth-child(2) { transition-delay: 90ms; }
+.reveal.is-in:nth-child(3) { transition-delay: 180ms; }
+.reveal.is-in:nth-child(4) { transition-delay: 270ms; }
+.reveal.is-in:nth-child(5) { transition-delay: 360ms; }
+
+@keyframes drift-warm {
+  from { transform: translate3d(-3vw, 2vh, 0) scale(0.95); }
+  to   { transform: translate3d(4vw, -4vh, 0) scale(1.08); }
+}
+@keyframes drift-cool {
+  from { transform: translate3d(0, -2vh, 0) scale(1); }
+  to   { transform: translate3d(6vw, 5vh, 0) scale(1.1); }
+}
+@keyframes drift-deep {
+  from { transform: translate3d(2vw, 0, 0) scale(1.02); }
+  to   { transform: translate3d(-5vw, -6vh, 0) scale(0.92); }
+}
+@keyframes sweep {
+  from { left: -60%; }
+  to   { left: 130%; }
+}
+
+/* 动效降级：尊重系统设置，并允许页面手动关闭 */
+@media (prefers-reduced-motion: reduce) {
+  .atmosphere__orb,
+  .sweep::after { animation: none !important; }
+  .reveal, .reveal.is-in { opacity: 1; transform: none; transition: none !important; }
+}
+body.motion-off .atmosphere__orb,
+body.motion-off .sweep::after { animation: none !important; }
+body.motion-off .reveal { opacity: 1; transform: none; }
